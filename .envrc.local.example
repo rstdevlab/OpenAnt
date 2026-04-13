@@ -1,0 +1,8 @@
+# Copy this file to .envrc.local and fill in your values.
+# .envrc.local is gitignored — never commit secrets.
+
+# Required: Anthropic API key (or Azure AI Foundry key)
+export ANTHROPIC_API_KEY=sk-ant-...
+
+# Optional: custom endpoint for Azure AI Foundry or other Claude-compatible hosts
+# export ANTHROPIC_BASE_URL=https://<resource>.inference.ai.azure.com

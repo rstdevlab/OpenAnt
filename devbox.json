@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.13.6/.schema/devbox.schema.json",
+  "packages": [
+    "go@1.25.7",
+    "python@3.12",
+    "github-cli@latest",
+    "golangci-lint@latest"
+  ],
+  "shell": {
+    "init_hook": [
+      "echo 'OpenAnt dev environment ready'",
+      "if [ ! -f $HOME/.openant/venv/bin/pip ]; then echo 'Setting up Python environment...'; mkdir -p $HOME/.openant && python -m venv $HOME/.openant/venv && $HOME/.openant/venv/bin/pip install -e $PWD/libs/openant-core -q && echo 'Python environment ready at ~/.openant/venv'; fi"
+    ],
+    "scripts": {
+      "build": "cd apps/openant-cli && go build -ldflags \"-X github.com/knostic/open-ant-cli/cmd.version=$(git describe --tags --always --dirty 2>/dev/null || echo dev)\" -o bin/openant ./main.go && echo 'Built: apps/openant-cli/bin/openant'",
+      "install-cli": "devbox run build && sudo ln -sf $PWD/apps/openant-cli/bin/openant /usr/local/bin/openant && echo 'Installed: /usr/local/bin/openant'",
+      "update-python": "$HOME/.openant/venv/bin/pip install -e $PWD/libs/openant-core -q && echo 'Python package updated'",
+      "test": "cd apps/openant-cli && go test ./...",
+      "lint": "cd apps/openant-cli && go vet ./... && golangci-lint run"
+    }
+  }
+}
