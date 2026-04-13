@@ -14,9 +14,7 @@ Supports reachability-aware classification to distinguish:
 import json
 from typing import Optional, Set, List
 
-import anthropic
-
-from ..llm_client import TokenTracker, get_global_tracker
+from ..llm_client import TokenTracker, get_global_tracker, make_raw_client
 from .repository_index import RepositoryIndex
 from .tools import TOOL_DEFINITIONS, ToolExecutor
 from .prompts import SYSTEM_PROMPT, get_user_prompt
@@ -115,7 +113,7 @@ class ContextAgent:
         self.reachability = reachability
 
         # Initialize Anthropic client
-        self.client = anthropic.Anthropic()
+        self.client = make_raw_client()
 
     def analyze_unit(
         self,

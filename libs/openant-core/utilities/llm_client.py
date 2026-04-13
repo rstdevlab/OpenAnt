@@ -123,6 +123,24 @@ class TokenTracker:
 _global_tracker = TokenTracker()
 
 
+def make_raw_client() -> anthropic.Anthropic:
+    """Create a raw anthropic.Anthropic client.
+
+    Reads ANTHROPIC_API_KEY and, if set, ANTHROPIC_BASE_URL from the
+    environment (and from a .env file). Pass base_url to redirect calls
+    to a custom endpoint such as Azure AI Foundry hosting Claude.
+    """
+    load_dotenv()
+    api_key = os.getenv("ANTHROPIC_API_KEY")
+    if not api_key:
+        raise ValueError("ANTHROPIC_API_KEY not found in environment")
+    base_url = os.getenv("ANTHROPIC_BASE_URL")
+    kwargs: dict = {"api_key": api_key}
+    if base_url:
+        kwargs["base_url"] = base_url
+    return anthropic.Anthropic(**kwargs)
+
+
 def get_global_tracker() -> TokenTracker:
     """Get the global token tracker instance."""
     return _global_tracker
@@ -156,7 +174,11 @@ class AnthropicClient:
         if not api_key:
             raise ValueError("ANTHROPIC_API_KEY not found in environment")
 
-        self.client = anthropic.Anthropic(api_key=api_key)
+        base_url = os.getenv("ANTHROPIC_BASE_URL")
+        client_kwargs: dict = {"api_key": api_key}
+        if base_url:
+            client_kwargs["base_url"] = base_url
+        self.client = anthropic.Anthropic(**client_kwargs)
         self.model = model
         self.tracker = tracker or _global_tracker
         self.last_call = None  # Store last call details

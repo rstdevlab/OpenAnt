@@ -31,11 +31,12 @@ var configSetCmd = &cobra.Command{
 	Long: `Set a configuration value. For sensitive values like api-key,
 the value is read from stdin (not echoed) to avoid shell history exposure.
 
-Supported keys: api-key, default-model
+Supported keys: api-key, default-model, base-url
 
 Examples:
   openant config set api-key              Interactive prompt (recommended)
-  echo "sk-ant-..." | openant config set api-key --stdin   Piped input`,
+  echo "sk-ant-..." | openant config set api-key --stdin   Piped input
+  openant config set base-url             Set custom API endpoint (e.g. Azure AI Foundry)`,
 	Args: cobra.ExactArgs(1),
 	Run:  runConfigSet,
 }
@@ -126,8 +127,29 @@ func runConfigSet(cmd *cobra.Command, args []string) {
 
 		cfg.DefaultModel = value
 
+	case "base-url":
+		if configStdin {
+			scanner := bufio.NewScanner(os.Stdin)
+			if scanner.Scan() {
+				value = strings.TrimSpace(scanner.Text())
+			}
+		} else {
+			fmt.Fprint(os.Stderr, "Enter base URL: ")
+			scanner := bufio.NewScanner(os.Stdin)
+			if scanner.Scan() {
+				value = strings.TrimSpace(scanner.Text())
+			}
+		}
+
+		if value == "" {
+			output.PrintError("No value provided")
+			os.Exit(1)
+		}
+
+		cfg.BaseURL = value
+
 	default:
-		output.PrintError(fmt.Sprintf("Unknown config key: %s\nSupported keys: api-key, default-model", key))
+		output.PrintError(fmt.Sprintf("Unknown config key: %s\nSupported keys: api-key, default-model, base-url", key))
 		os.Exit(1)
 	}
 
@@ -154,6 +176,9 @@ func runConfigShow(cmd *cobra.Command, args []string) {
 	if cfg.DefaultModel != "" {
 		output.PrintKeyValue("default_model", cfg.DefaultModel)
 	}
+	if cfg.BaseURL != "" {
+		output.PrintKeyValue("base_url", cfg.BaseURL)
+	}
 	if cfg.ActiveProject != "" {
 		output.PrintKeyValue("active_project", cfg.ActiveProject)
 	}
@@ -175,8 +200,10 @@ func runConfigUnset(cmd *cobra.Command, args []string) {
 		cfg.APIKey = ""
 	case "default-model":
 		cfg.DefaultModel = ""
+	case "base-url":
+		cfg.BaseURL = ""
 	default:
-		output.PrintError(fmt.Sprintf("Unknown config key: %s\nSupported keys: api-key, default-model", key))
+		output.PrintError(fmt.Sprintf("Unknown config key: %s\nSupported keys: api-key, default-model, base-url", key))
 		os.Exit(1)
 	}
 

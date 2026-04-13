@@ -17,6 +17,7 @@ var (
 	jsonOutput  bool
 	quiet       bool
 	apiKeyFlag  string
+	baseURLFlag string
 	projectFlag string
 )
 
@@ -54,6 +55,12 @@ func resolvedAPIKey() string {
 	return config.ResolveAPIKey(apiKeyFlag)
 }
 
+// resolvedBaseURL returns the base URL resolved from flag > config file.
+// Empty string means use the default Anthropic endpoint.
+func resolvedBaseURL() string {
+	return config.ResolveBaseURL(baseURLFlag)
+}
+
 // requireAPIKey returns the resolved API key or exits with a helpful error
 // telling the user how to configure one. Use this in commands that make
 // LLM calls (enhance, analyze, verify, scan, dynamic-test).
@@ -75,6 +82,7 @@ func init() {
 	rootCmd.PersistentFlags().BoolVar(&jsonOutput, "json", false, "Output raw JSON (machine-readable)")
 	rootCmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", false, "Suppress progress output")
 	rootCmd.PersistentFlags().StringVar(&apiKeyFlag, "api-key", "", "Anthropic API key (overrides config)")
+	rootCmd.PersistentFlags().StringVar(&baseURLFlag, "base-url", "", "Claude API base URL for custom endpoints (e.g. Azure AI Foundry)")
 	rootCmd.PersistentFlags().StringVarP(&projectFlag, "project", "p", "", "Project to use (overrides active project, e.g. grafana/grafana)")
 
 	rootCmd.AddCommand(initCmd)

@@ -25,7 +25,9 @@ type InvokeResult struct {
 // - stdout is captured and parsed as JSON
 // - Working directory is set to the openant-core lib directory if provided
 // - If apiKey is non-empty, it is injected as ANTHROPIC_API_KEY in the subprocess
-func Invoke(pythonPath string, args []string, workDir string, quiet bool, apiKey string) (*InvokeResult, error) {
+// - If baseURL is non-empty, it is injected as ANTHROPIC_BASE_URL so Python
+//   directs all Claude API calls to a custom endpoint (e.g. Azure AI Foundry)
+func Invoke(pythonPath string, args []string, workDir string, quiet bool, apiKey string, baseURL string) (*InvokeResult, error) {
 	cmdArgs := append([]string{"-m", "openant"}, args...)
 	cmd := exec.Command(pythonPath, cmdArgs...)
 
@@ -39,6 +41,9 @@ func Invoke(pythonPath string, args []string, workDir string, quiet bool, apiKey
 	cmd.Env = os.Environ()
 	if apiKey != "" {
 		cmd.Env = setEnv(cmd.Env, "ANTHROPIC_API_KEY", apiKey)
+	}
+	if baseURL != "" {
+		cmd.Env = setEnv(cmd.Env, "ANTHROPIC_BASE_URL", baseURL)
 	}
 
 	// Capture stdout (JSON output)

@@ -29,7 +29,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from anthropic import Anthropic
+from utilities.llm_client import make_raw_client
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -503,7 +503,7 @@ def generate_application_context(
 
     # Call LLM
     print(f"Generating context with {model}...", file=sys.stderr)
-    client = Anthropic()
+    client = make_raw_client()
     response = client.messages.create(
         model=model,
         max_tokens=2000,

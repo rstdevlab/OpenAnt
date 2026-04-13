@@ -18,6 +18,7 @@ import (
 type Config struct {
 	APIKey        string `json:"api_key,omitempty"`
 	DefaultModel  string `json:"default_model,omitempty"`
+	BaseURL       string `json:"base_url,omitempty"`
 	ActiveProject string `json:"active_project,omitempty"`
 }
 
@@ -108,6 +109,23 @@ func Save(cfg *Config) error {
 	}
 
 	return nil
+}
+
+// ResolveBaseURL returns the base URL using the precedence:
+//
+//	flag > config file
+//
+// Returns empty string if not configured (the Anthropic default endpoint
+// is used when empty).
+func ResolveBaseURL(flagValue string) string {
+	if flagValue != "" {
+		return flagValue
+	}
+	cfg, err := Load()
+	if err != nil {
+		return ""
+	}
+	return cfg.BaseURL
 }
 
 // ResolveAPIKey returns the API key using the precedence:
